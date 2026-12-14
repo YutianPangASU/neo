@@ -1,3 +1,4 @@
-# Textbook PDFs stay private: never publish them
+# Textbook pages stay private: never publish them
 chinese/books/
+math/pages/
 *.pdf

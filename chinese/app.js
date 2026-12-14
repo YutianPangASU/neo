@@ -193,6 +193,13 @@ function search(){
  input.oninput=find;find()
 }
 
+// GitHub Pages excludes books/. Use the same textbook revision as the packaged PDFs.
+const onPages=['yutianpang.com','www.yutianpang.com','yutianpangasu.github.io'].includes(location.hostname);
+function textbookPdf(b){
+ if(!onPages)return 'books/'+b.key+'.pdf';
+ const source='https://raw.githubusercontent.com/TapXWorld/ChinaTextbook/e2b3f62213c77bb8c33c5be355f97625ea1b8b61/';
+ return source+encodeURI('小学/语文/统编版/义务教育教科书·语文'+label(b)[0]+'.pdf')
+}
 let pdfModule,docTask,docKey,drawId=0;
 async function renderPage(){
  const canvas=$('#pdf'),area=$('.sheet'),token=++drawId;
@@ -202,10 +209,12 @@ async function renderPage(){
   if(token!==drawId)return;
   if(docKey!==b.key){
    if(docTask)docTask.destroy().catch(()=>{});
-   pdf.GlobalWorkerOptions.workerSrc=new URL('./pdf/legacy/build/pdf.worker.min.mjs',location.href).href;
+   // Resolve worker assets from the site, not the worker's nested directory.
+   const assets=new URL('./pdf/',document.baseURI).href;
+   pdf.GlobalWorkerOptions.workerSrc=assets+'legacy/build/pdf.worker.min.mjs';
    docKey=b.key;
-   docTask=pdf.getDocument({url:'books/'+b.key+'.pdf',isEvalSupported:false,
-    cMapUrl:'./pdf/cmaps/',cMapPacked:true,standardFontDataUrl:'./pdf/standard_fonts/',wasmUrl:'./pdf/wasm/'})
+   docTask=pdf.getDocument({url:textbookPdf(b),isEvalSupported:false,
+    cMapUrl:assets+'cmaps/',cMapPacked:true,standardFontDataUrl:assets+'standard_fonts/',wasmUrl:assets+'wasm/'})
   }
   const doc=await docTask.promise;
   if(token!==drawId)return;
@@ -226,7 +235,9 @@ async function renderPage(){
  }
 }
 function pdfLink(){
- return `<a class="pdfLink" href="books/${book.key}.pdf#page=${page}" rel="noopener" target="_blank">${ico('download',18)}${pair('原书 PDF','Full PDF')}</a>`
+ const url=textbookPdf(book);
+ if(onPages)return `<a class="pdfLink" href="${url}" download="语文${label(book)[0]}.pdf" rel="noreferrer">${ico('download',18)}${pair('下载原书','Download PDF')}</a>`
+ return `<a class="pdfLink" href="${url}#page=${page}" rel="noopener" target="_blank">${ico('download',18)}${pair('原书 PDF','Full PDF')}</a>`
 }
 function readCount(){
  if(!$('#readCount'))return;

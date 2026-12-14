@@ -2,3 +2,5 @@
 chinese/books/
 math/pages/
 *.pdf
+# Local publish scripts, not part of the site
+tools/

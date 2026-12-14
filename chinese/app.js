@@ -104,7 +104,7 @@ function library(){
   if(filter&&grade(b)!==filter)return '';
   const r=record(i),n=r.done.length,t=b.items.length;
   return `<button class="volume" data-do="book:${i}">
-   <div class="cover"><img src="covers/${b.key}.jpg" width="543" height="767" alt="${label(b)[0]}">${r.page?'<i>'+ico('mark',18)+'</i>':''}</div>
+   <div class="cover"><img src="covers/${b.key}.webp" width="543" height="767" alt="${label(b)[0]}">${r.page?'<i>'+ico('mark',18)+'</i>':''}</div>
    <div class="bookname">${pair(...label(b))}</div>
    <div class="bookscore">${meter(n,t)}<span>${n} / ${t}</span></div></button>`
  }).join('')
@@ -113,7 +113,7 @@ function progress(){
  main.innerHTML=`<section class="page-title"><h1>${pair('学习进度','Learning progress')}</h1></section>
  <section class="stats">${[['done','完成课目','Entries completed','check'],['seen','读过的页数','Pages opened','book'],['written','练过的字次','Writing activities','pen'],['marks','书签','Bookmarks','mark']].map(([key,zh,en,ic])=>`<div>${ico(ic,25)}<strong>${total(key)}</strong>${pair(zh,en)}</div>`).join('')}</section>
  <div class="rows">${books.map((b,i)=>{
-  const r=record(i);return `<article><button class="summary" data-do="resume:${i}"><img src="covers/${b.key}.jpg" width="54" alt="">
+  const r=record(i);return `<article><button class="summary" data-do="resume:${i}"><img src="covers/${b.key}.webp" width="54" alt="">
    ${pair(...label(b))}<div>${meter(r.done.length,b.items.length)}${pair(r.done.length+' / '+b.items.length+' 项',r.seen.length+' / '+b.count+' pages opened')}</div>${ico('book')}</button>
    ${r.marks.map(p=>btn('markpage:'+i+':'+p,bookPage(b,p)[0],bookPage(b,p)[1],'mark','marklink')).join('')}</article>`
  }).join('')}</div>
@@ -250,7 +250,7 @@ function reader(){
  <div class="bottom">${btn('prev','上一页','Previous','','flat',page===1?'disabled':'')}${btn('jumpbox','PDF '+page+' / '+book.count,'Go to page','','flat')}${btn('next','下一页','Next','','flat',page===book.count?'disabled':'')}</div></section>
  <aside class="companion"></aside></div>`;
  if(isLesson)drawGuide();
- else $('.companion').innerHTML=`<section class="panel extra"><img src="covers/${book.key}.jpg" width="110" alt=""><h2>${pair(...label(book))}</h2>${btn('contents','课文目录','Contents','list','outline')}${btn('resumeHere','回到课文','Go to lesson','book','primary')}</section>`;
+ else $('.companion').innerHTML=`<section class="panel extra"><img src="covers/${book.key}.webp" width="110" alt=""><h2>${pair(...label(book))}</h2>${btn('contents','课文目录','Contents','list','outline')}${btn('resumeHere','回到课文','Go to lesson','book','primary')}</section>`;
  renderPage()
 }
 function wordBlock(){
@@ -265,7 +265,7 @@ function startPen(){
  if(writer)writer.cancelQuiz();
  const char=lesson.word[0][wordIndex],grid=$('#grid');
  grid.replaceChildren();
- writer=HanziWriter.create(grid,char,{charDataLoader:(c,resolve)=>resolve(ink[c]),width:210,height:210,padding:14,strokeColor:'#193e39',drawingColor:'#097763',highlightColor:'#e75e36',outlineColor:'#cbded2',delayBetweenStrokes:240,strokeAnimationSpeed:.9,showOutline:true});
+ writer=HanziWriter.create(grid,char,{charDataLoader:(c,resolve,reject)=>fetch('ink/'+c.codePointAt(0).toString(16)+'.json').then(r=>r.ok?r.json():Promise.reject(Error('no strokes for '+c))).then(resolve,reject),width:210,height:210,padding:14,strokeColor:'#193e39',drawingColor:'#097763',highlightColor:'#e75e36',outlineColor:'#cbded2',delayBetweenStrokes:240,strokeAnimationSpeed:.9,showOutline:true});
 }
 function trace(){
  const here=B,index=wordIndex,word=lesson.word[0],id=here+'-'+L+'-'+index;

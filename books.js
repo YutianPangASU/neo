@@ -27,7 +27,7 @@ function options(a,i){
 }
 // Build a worked example and five distinct questions. A model can include
 // a diagram, the expression, a solution step, and custom distractors.
-// Speak the expression in Mandarin while leaving conventional math notation on screen.
+// Speak the expression in Mandarin and English while leaving conventional math notation on screen.
 function mathReading(expr){
   const numerals='零一二三四五六七八九';
   const integer=n=>{
@@ -46,7 +46,15 @@ function mathReading(expr){
     .replace(/(\d+)%/g,(_,n)=>'百分之'+integer(+n))
     .replace(/\d+(?:\.\d+)?/g,decimal).replaceAll(' ','')
     .replaceAll('+','加').replaceAll('−','减').replaceAll('×','乘').replaceAll('÷','除以')
+    .replaceAll('(','，小括号，').replaceAll(')','，小括号结束，')
+    .replaceAll('[','，中括号，').replaceAll(']','，中括号结束，')
     .replace('=?','等于几？');
+}
+function mathEnglish(expr){
+  const symbols={'+':'plus','−':'minus','×':'times','÷':'divided by','%':'percent',
+    '(':'open parenthesis',')':'close parenthesis','[':'open bracket',']':'close bracket'};
+  return 'What is '+expr.slice(0,-3).replace(/(\d+)\/(\d+)/g,'$1 over $2')
+    .replace(/[+−×÷%()[\]]/g,s=>' '+symbols[s]+' ').trim().replace(/ +/g,' ')+'?';
 }
 function L(page,title,prompt,method,values,build){
   const ask=tr(prompt), how=tr(method);
@@ -54,8 +62,8 @@ function L(page,title,prompt,method,values,build){
     let [text,answer,work,pic,choices]=build(...(Array.isArray(row)?row:[row]),i);
     if(typeof answer==='number') answer=round(answer);
     const q=Q(ask,{card:true,text,work,pic},answer,choices||options(answer,i));
-    if(typeof text==='string' && text.endsWith('= ?') && /^[\d .+−×÷/%=?]+$/.test(text) && !/\d{5}/.test(text) && text.length<28){
-      q.narration=mathReading(text);
+    if(typeof text==='string' && text.endsWith('= ?') && /^[\d .+−×÷/%=?()[\]]+$/.test(text) && !/\d{5}/.test(text)){
+      q.narration=pair(mathReading(text),mathEnglish(text));
     }
     q.hint=how; q.feedback=pair('答对了！','Well done!');
     return q;

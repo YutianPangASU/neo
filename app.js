@@ -73,39 +73,54 @@ const total=()=>Object.values(state.records).reduce((a,r)=>a+r.stars,0);
 const completed=ids=>ids.filter(id=>record(id).stars===5).length;
 let lessonNow,progress,question,numbered=[],revealed=false,solved=false,wrong=[],message,help=false;
 const teacher=$('teacher');
-let queue=[];
+// One active queue per interaction. Starting a new action cancels both languages.
+let speechId=0;
 function stop(){
-  queue=[];
+  speechId++;
+  teacher.onended=teacher.onerror=null;
   teacher.pause();
   document.body.classList.remove('talking');
-  if('speechSynthesis' in window) speechSynthesis.cancel();
+  if('speechSynthesis' in window)speechSynthesis.cancel();
 }
 function spokenLine(){
-  return question?.narration && !solved && !revealed && !help ? question.narration : message[0];
+  return question?.narration && !finished() && !solved && !revealed && !help ? question.narration : message;
 }
-function speak(...lines){
+function speak(...pairs){
   stop();
   if(state.muted)return;
-  queue=lines.map(String);
-  playNext();
-}
-function playNext(){
-  if(!queue.length){document.body.classList.remove('talking');return;}
-  const line=queue.shift();
-  const fallback=()=>{
-    document.body.classList.remove('talking');
-    if('speechSynthesis' in window){
-      const u=new SpeechSynthesisUtterance(line);
-      u.lang='zh-CN';u.rate=.85;u.onend=playNext;speechSynthesis.speak(u);
+  const id=speechId;
+  const queue=pairs.flatMap(([zh,en])=>[
+    {lang:'zh-CN',text:zh,src:clips[zh]},
+    {lang:'en-US',text:en,src:clips['en:'+en]}
+  ]);
+  function next(){
+    if(id!==speechId)return;
+    teacher.onended=teacher.onerror=null;
+    const item=queue.shift();
+    if(!item){document.body.classList.remove('talking');return;}
+    let handled=false;
+    function fallback(){
+      if(id!==speechId||handled)return;
+      handled=true;
+      teacher.onended=teacher.onerror=null;
+      if(!('speechSynthesis' in window))return next();
+      const voice=new SpeechSynthesisUtterance(item.text);
+      voice.lang=item.lang;
+      voice.rate=.85;
+      voice.onend=voice.onerror=next;
+      speechSynthesis.speak(voice);
     }
-  };
-  if(!clips[line])return fallback();
-  teacher.src=clips[line];
-  teacher.play().then(()=>document.body.classList.add('talking')).catch(err=>{
-    if(err.name!=='AbortError')fallback();
-  });
+    if(!item.src)return fallback();
+    teacher.onended=()=>{if(teacher.ended){handled=true;next();}};
+    teacher.onerror=()=>{if(teacher.error)fallback();};
+    teacher.src=item.src;
+    teacher.play().then(()=>{
+      if(id===speechId&&!handled)document.body.classList.add('talking');
+    }).catch(err=>{if(err.name!=='AbortError')fallback();});
+  }
+  next();
 }
-teacher.onended=playNext;
+function spokenCount(n){return pair(String(n),String(n));}
 function header(){
   const label=bookLabel();
   $('grade').disabled=false;
@@ -138,7 +153,7 @@ function finishMessage(){
 }
 function promptHTML(){
   return '<div class="guide"><div class="fox">'+sprite(0)+'</div><div class="bubble">'+
-    '<div role="status" id="message">'+bi(message)+'</div><button class="listen" aria-label="听一听 · Listen in Mandarin" data-action="listen">'+icon('volume',25)+'</button></div></div>';
+    '<div role="status" id="message">'+bi(message)+'</div><button class="listen" aria-label="先听中文，再听英语 · Listen in Mandarin, then English" data-action="listen">'+icon('volume',25)+'</button></div></div>';
 }
 function meadow({n,a}){
   return '<div class="meadow '+(n>5?'double':'')+'" style="--n:'+n+'">'+times(n,i=>{
@@ -240,13 +255,13 @@ function nextId(){
 function tap(i){
   if(solved)return;
   const idx=numbered.indexOf(i);
-  if(idx!==-1){speak(idx+1);return;}
+  if(idx!==-1){speak(spokenCount(idx+1));return;}
   numbered.push(i);
   const last=numbered.length===question.visual.n;
   if(last&&learning()){revealed=true;message=lessonNow.explain;}
-  const line=last&&learning()?[message[0]]:[];
+  const line=last&&learning()?[message]:[];
   if(!learning()&&help){message=question.prompt;help=false;}
-  draw();speak(numbered.length,...line);
+  draw();speak(spokenCount(numbered.length),...line);
   $('status').textContent=String(numbered.length);
   document.querySelector('.animal[data-index="'+i+'"]').focus({preventScroll:true});
 }
@@ -254,7 +269,7 @@ function answer(i){
   if(solved||wrong.includes(i))return;
   if(question.options[i]!==question.answer){
     wrong.push(i);help=true;message=question.hint;
-    draw();speak('再试一次。',message[0]);return;
+    draw();speak(pair('再试一次。','Try again.'),message);return;
   }
   solved=true;progress.answered=true;help=false;
   progress.stars=Math.max(progress.stars,progress.step+1);
@@ -319,5 +334,5 @@ try{const stored=localStorage.getItem(lastKey);if(stored!==null&&saved[Number(st
 if(last>=0){
   state.muted=!!saved[last].muted;
   chooseBook(last,false);
-  teacher.src=clips[spokenLine()];
+  teacher.src=clips[spokenLine()[0]];
 }else shelf();

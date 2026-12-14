@@ -212,3 +212,19 @@ nav button{gap:3px}nav button .pair small{font-size:.75rem}.actions button{paddi
 .complete{position:relative}
 .wordlist .complete:after{position:absolute;right:3px;top:0;color:var(--jade);font-size:.8rem}
 @media(max-width:485px){.hero{background-position:71% 50%}.hero h1.long{font-size:1.2rem}.hero h1.long small{max-width:165px}.tabs button{padding:8px 7px}.hero:before{background:linear-gradient(90deg,#f2f7e9ea,#f2f7e99c 42%,transparent 65%)}}
+
+.lessonModel mark{background:#ffebbd;color:#793c11;border-radius:5px;padding:1px 2px}
+.lessonModel>.pair{font-weight:600;font-size:1.22rem;line-height:1.72}
+.lessonModel .blank{color:var(--jade);background:var(--soft)}
+.lessonModel .modelactions,.lessonModel .fillbox{margin:16px 0 0}
+.lessonModel .fillbox{display:block}
+.fillbox .choices{display:flex;flex-wrap:wrap;margin:10px 0}
+.fillbox .choices button{min-width:65px;flex:auto;min-height:48px;padding:8px}
+.fillbox .flat{margin-top:7px}
+.fillbox>span{display:block}
+.modelactions .outline{padding:9px 15px}
+.readAloud{display:flex;align-items:center;gap:5px}
+.readAloud .pace{min-width:56px;min-height:45px;color:var(--jade);font-size:.9rem;border:1px solid var(--border);border-radius:13px}
+.pace[aria-pressed="true"]{background:var(--soft)}
+.lessonModel+.guide{border-top:1px solid var(--border);padding-top:13px}
+@media(max-width:710px){.reader .sheet{max-height:48dvh}.readhead .outline{padding-inline:10px}}

@@ -353,3 +353,66 @@ details[open] summary .icon{transform:rotate(180deg)}
   .resume{display:none}
   .grade-group h2{font-size:.9rem}
 }
+
+.coach,.walkthrough{background:white;border:1px solid #e4dff6;border-radius:23px;margin-bottom:16px;padding:16px 24px}
+.coach-head,.source,.pager,.choices,.summaryanswer,.reason{display:flex;align-items:center;gap:12px}
+.coach-head{color:#5536b2;margin-bottom:9px;font-size:1.1rem}
+.coach-head small,.source small{color:#65559a}
+.coach>.bi,.cq .bi,.walkthrough .bi{line-height:1.55}
+.coach>.bi{font-size:1.19rem}
+.coach>.bi small,.walkthrough small{font-size:.98rem;line-height:1.45;color:#5e587a}
+.source{margin-left:auto;min-height:46px;padding:6px 12px;background:#f1ecff;color:#583dba;border-radius:15px;font-size:.96rem}
+.walkthrough{margin:15px 0 0;display:grid;grid-template-columns:1fr 1fr;gap:20px;background:#f7f6ff}
+.walkthrough>div{min-width:0;overflow-wrap:anywhere}
+.walkthrough>div>.bi:first-child{color:#6540c9;font-size:1.05rem}
+.working ol{padding-left:1.7rem;font-size:1.24rem;font-weight:750;line-height:1.7;margin:.6rem 0}
+.working li::marker{color:#7554d4;font-size:.99rem}
+.summaryanswer,.reason{font-size:1.17rem;color:#116b54}
+#mini{border-left:1px solid #ded9f6;padding-left:20px}
+.cq{font-size:1.23rem;margin:12px 0}
+.choices{flex-wrap:wrap}
+.choices button{min-width:76px;border:2px solid #ded5ff;border-radius:13px;background:white;color:#5331ae;min-height:52px;padding:9px 17px;font-size:1.18rem}
+.choices .good{background:#d7f8e8;color:#0f644a;border-color:#2da77e}
+.choices .oops{background:#ffe8de;color:#a43e21;border-color:#fa986c}
+.reason{margin-top:10px;flex-wrap:wrap}
+#textbook{width:min(800px,98%);height:95dvh;padding:0 15px 8px}
+#textbook .menu-head{padding:10px}
+#textbook h2{font-size:1.18rem}
+.pager{gap:8px;padding:7px 0;justify-content:space-between}
+.pager .source{margin:0;justify-content:center;flex:1}
+.pager .source:disabled{opacity:.5}
+.pager label{display:flex;gap:12px;align-items:center}
+.pager select{font:inherit;color:inherit;padding:5px;background:white;border:1px solid #d0c4f2;border-radius:10px}
+.leaf{overflow:auto;flex:1;min-height:150px;background:#f4f2ff}
+.leaf img{display:block;max-width:none}
+@media(max-width:720px){
+ .coach,.walkthrough{padding:13px 14px}
+ .coach>.bi{font-size:1.06rem}.coach>.bi small{font-size:.91rem}
+ .coach-head{gap:8px;font-size:1rem}.coach-head .listen{width:40px;height:40px}
+ .coach-head .source .icon{display:none}
+ .source{gap:4px;padding:6px 8px;font-size:.9rem}.source small{font-size:.82rem}
+ .walkthrough{grid-template-columns:1fr;gap:10px}
+ #mini{padding:13px 0 0;border-left:none;border-top:1px solid #ded9f6}
+ .pager{gap:4px}.pager label{display:grid;gap:3px;text-align:center}.pager select{font-size:.9rem}
+ #textbook{padding-inline:8px}.pager .source{padding-inline:4px}
+}
+
+.changeable{margin-top:12px;text-align:center}
+.changeable button{margin:12px auto 0;background:white;border:1px solid #ded4ff}
+.modelrow{display:grid;grid-template-columns:63px 1fr;gap:5px;align-items:center;text-align:left;margin:7px 0}
+.partition{display:flex;gap:2px;padding:3px;border:1px solid #c5b9ea;background:white;border-radius:6px}
+.partition i{flex:1;height:26px;background:#ebe6f8;border-radius:2px}
+.partition .used{background:#7854d9}.partition .second{background:#138976}
+.areaProof{display:block;width:100%;max-height:160px}
+.packets,.packets span{display:flex;justify-content:center;flex-wrap:wrap;gap:4px}
+.packets{margin-bottom:8px}
+.packets span{padding:5px;border:1px solid transparent;border-radius:9px}
+.packets i{background:#7351d6;border-radius:50%;width:12px;height:12px}
+.separate span{background:#fff;border-color:#c1afea}
+.separate span:nth-child(2n) i{background:#128870}
+.coach .pace{min-width:55px;min-height:45px;color:var(--shade);border:1px solid #ded4ff;border-radius:13px;font-size:.92rem}
+.coach .pace[aria-pressed=true]{background:var(--pale)}
+.extraHelp{margin:15px 0 0;background:#fff9e9;border-color:#f1dda4;overflow-wrap:anywhere}
+.extraHelp summary{padding:12px 0 0;color:#6540c9;min-height:44px;font-weight:700}
+.extraHelp details div{margin-top:10px;font-size:1.16rem;line-height:1.5}
+@media(max-width:430px){.coach-head{flex-wrap:wrap;gap:6px}.coach .source{padding:6px;font-size:.87rem}.coach .pace{min-width:46px}.coach-head>.bi:first-child{flex:1}.coach-head>.bi:first-child small{font-size:.8rem}}

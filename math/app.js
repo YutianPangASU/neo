@@ -40,6 +40,7 @@ function chooseBook(id,voice=true){
   const muted=state.muted;
   state=saved[id]||{current:null,records:{}};
   state.muted=muted;
+  teacher.playbackRate=teacher.defaultPlaybackRate=state.slow?.82:1;
   enter(Math.max(0,lessons.findIndex(l=>l.saveId===state.current)),voice);
   scrollTo(0,0);
 }
@@ -72,6 +73,7 @@ const record=id=>state.records[lessons[id].saveId]??={mode:'learn',step:0,stars:
 const total=()=>Object.values(state.records).reduce((a,r)=>a+r.stars,0);
 const completed=ids=>ids.filter(id=>record(id).stars===5).length;
 let lessonNow,progress,question,numbered=[],revealed=false,solved=false,wrong=[],message,help=false;
+for(const k in clips)if(!k.startsWith('en:'))clips[k]+='?voice=zf006';
 const teacher=$('teacher');
 // One active queue per interaction. Starting a new action cancels both languages.
 let speechId=0;
@@ -106,7 +108,7 @@ function speak(...pairs){
       if(!('speechSynthesis' in window))return next();
       const voice=new SpeechSynthesisUtterance(item.text);
       voice.lang=item.lang;
-      voice.rate=.85;
+      voice.rate=state.slow?.7:.85;
       voice.onend=voice.onerror=next;
       speechSynthesis.speak(voice);
     }
@@ -114,6 +116,7 @@ function speak(...pairs){
     teacher.onended=()=>{if(teacher.ended){handled=true;next();}};
     teacher.onerror=()=>{if(teacher.error)fallback();};
     teacher.src=item.src;
+    if(state.slow)teacher.playbackRate=.82;
     teacher.play().then(()=>{
       if(id===speechId&&!handled)document.body.classList.add('talking');
     }).catch(err=>{if(err.name!=='AbortError')fallback();});
@@ -141,7 +144,7 @@ function enter(id,voice=true){
 }
 function reset(voice=true){
   stop();
-  numbered=[];revealed=false;wrong=[];help=false;solved=false;
+  checkState=0;numbered=[];revealed=false;wrong=[];help=false;solved=false;
   question=learning()?lessonNow.example:lessonNow.questions[progress.step];
   solved=progress.mode==='practice'&&!!progress.answered;
   message=finished()?finishMessage():learning()?lessonNow.intro:solved?question.feedback:question.prompt;
@@ -223,9 +226,10 @@ function draw(){
   $('main').innerHTML='<svg height="0" width="0" style="position:absolute"><defs><radialGradient id="ball" cx=".3" cy=".25" r=".75"><stop stop-color="#fff4aa"/><stop offset=".6" stop-color="#ffc038"/><stop offset="1" stop-color="#ef8d0e"/></radialGradient></defs></svg>'+
     '<div class="heading"><h1>'+bi(lessonNow.title)+'</h1>'+
     '<div class="tabs">'+tile('learn',learning()?'active':'','book','学一学','Learn','aria-pressed="'+learning()+'"')+tile('practice',!learning()?'active':'','edit','练一练','Practice','aria-pressed="'+!learning()+'"')+'</div></div>'+
+    (learning()?teachIntro():'')+
     '<section class="lesson"><div class="scene '+(finished()?'finish':question.visual.n?'':'board')+'">'+promptHTML()+
     (finished()?'<div class="reward">'+times(5,()=>icon('star',75)).join('')+'</div>':diagram(question.visual,revealed||solved))+
-    '</div><div class="controls"></div></section>'+progressLine();
+    '</div>'+(learning()&&revealed?walk():!learning()&&help?extraHelp():'')+'<div class="controls"></div></section>'+progressLine();
   controls();
 }
 function controls(){
@@ -238,7 +242,7 @@ function controls(){
     const n=question.visual.n;
     html=tile('reset','minor','repeat',n?'重新数':'再学一次',n?'Count again':'Replay')+
       (n?'<div class="counter '+(n>5?'many':'')+'">'+times(n,i=>'<b class="'+(i<numbered.length?'lit':'')+'">'+(i+1)+'</b>').join('')+'</div>':'')+
-      (!n&&!revealed?tile('explain','primary','tip','看讲解','Show me'):tile('practice','primary','play',progress.step>0&&progress.step<5?'继续练习':'开始练习',progress.step>0&&progress.step<5?'Resume':'Start practice'));
+      (!revealed?tile('explain','primary','tip','看讲解','Show me'):tile('practice','primary','play',progress.step>0&&progress.step<5?'继续练习':'开始练习',progress.step>0&&progress.step<5?'Resume':'Start practice'));
   }else{
     html='<div class="fraction">'+bi(['第 '+(progress.step+1)+' / 5 题','Question '+(progress.step+1)+' of 5'])+'</div>'+
       '<div class="answers">'+question.options.map((opt,i)=>{
@@ -262,6 +266,7 @@ function tap(i){
   const line=last&&learning()?[message]:[];
   if(!learning()&&help){message=question.prompt;help=false;}
   draw();speak(spokenCount(numbered.length),...line);
+  if(last&&learning())seeSteps();
   $('status').textContent=String(numbered.length);
   document.querySelector('.animal[data-index="'+i+'"]').focus({preventScroll:true});
 }
@@ -311,7 +316,28 @@ document.addEventListener('click',event=>{
       progress.mode='practice';reset();break;
     case 'tap':tap(i);break;
     case 'reset':reset();break;
-    case 'explain':revealed=true;message=lessonNow.explain;draw();speak(spokenLine());break;
+    case 'manipulate':
+      button.closest('.changeable').outerHTML=manipulatives(button.getAttribute('aria-pressed')!=='true');
+      document.querySelector('[data-action=manipulate]').focus({preventScroll:true});break;
+    case 'reviewIdea':
+      state.muted=false;header();save();speak(workshops[activeBook][relatedLesson().id][0]);break;
+    case 'pace':
+      state.slow=!state.slow;
+      teacher.playbackRate=teacher.defaultPlaybackRate=state.slow?.82:1;
+      button.innerHTML=bi(state.slow?['慢速','Slow']:['常速','Normal']);
+      button.setAttribute('aria-pressed',String(state.slow));
+      state.muted=false;header();save();speak(workshop()[0]);break;
+    case 'hearIdea':state.muted=false;header();save();speak(workshop()[0]);break;
+    case 'checkIdea':checkIdea(i);break;
+    case 'unitPage':pageTurn(parseInt(units[lessonNow.unit].pages)+5);break;
+    case 'bookPage':enlarged=false;pageTurn(parseInt(lessonNow.pages)+5);break;
+    case 'zoomBook':enlarged=!enlarged;pageTurn(bookLeaf);break;
+    case 'exitBook':$('textbook').close();break;
+    case 'backPage':pageTurn(bookLeaf-1);break;
+    case 'aheadPage':pageTurn(bookLeaf+1);break;
+    case 'explain':
+      if(question.visual.n)numbered=times(question.visual.n,j=>j);
+      revealed=true;message=lessonNow.explain;draw();speak(spokenLine());seeSteps();break;
     case 'answer':answer(i);break;
     case 'hint':help=!help;message=help?question.hint:question.prompt;draw();speak(spokenLine());break;
     case 'next':

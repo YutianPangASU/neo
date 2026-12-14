@@ -42,6 +42,7 @@ function save(){
 const record=i=>state.saved[i]??={index:0,done:[],seen:[],notes:{},scores:{},marks:[],written:[]};
 const total=key=>books.reduce((a,b,i)=>a+record(i)[key].length,0);
 let B,L,book,lesson,page,filter=0,zoom=1,section='shelf',tab='learn',quiz=null,writer=null,wordIndex=0;
+for(const k in clips)if(k.startsWith('zh'))clips[k]+='?voice=zf006';
 const audio=$('#audio');
 let turn=0;
 function stop(){
@@ -63,12 +64,13 @@ function talk([zh,en],el){
    used=true;audio.onerror=audio.onended=null;
    if(!window.speechSynthesis)return next();
    const u=new SpeechSynthesisUtterance(text);
-   u.lang=lang==='zh'?'zh-CN':'en-US';u.rate=.83;u.onend=u.onerror=next;
+   u.lang=lang==='zh'?'zh-CN':'en-US';u.rate=state.slow?.7:.86;u.onend=u.onerror=next;
    speechSynthesis.speak(u)
   };
   if(!clips[lang+text])return fallback();
   audio.onended=()=>{used=true;next()};audio.onerror=fallback;
   audio.src=clips[lang+text];
+  audio.playbackRate=state.slow?.82:1;
   audio.play().catch(e=>{if(e.name!=='AbortError')fallback()})
  }
  next()
@@ -286,7 +288,7 @@ function drawGuide(){
  const r=record(B);
  $('.companion').innerHTML=`<div class="panel"><div class="tabs">${tabs.map(([id,zh,en])=>btn('tab:'+id,zh,en,'',tab===id?'chosen':'')).join('')}</div>
  <div class="panelmain">${tab==='quiz'?'<div id="quiz"></div>':wordBlock() + (['识字表','写字表'].includes(lesson.title)?btn('practiceList','练习本表全部汉字','Practice the full list','pen','outline listbtn'):'')+(tab==='write'?penBlock():
- `<div class="guide"><div>${pair('想一想','Think about it')}${round('hearGuide','speaker','读提示 · Listen to the guide')}</div>
+ modelCard()+`<div class="guide"><div>${pair('想一想','Think about it')}${round('hearGuide','speaker','读提示 · Listen to the guide')}</div>
  ${pair(...lesson.guide)}</div><label class="journal">${pair('我的笔记','My notes')}
  <textarea id="note" rows="3" placeholder="写在这里…   Write here…">${escapeHTML(r.notes[L]||'')}</textarea></label>`)}
  </div></div>
@@ -356,7 +358,7 @@ function render(){
  document.title='NeoChinese · 小学语文';header();
  if(section==='read'){
   const same=+i===B&&+l===L&&$('.reader');
-  if(!same){tab='learn';wordIndex=0;quiz=null;zoom=1}
+  if(!same){recall=null;tab='learn';wordIndex=0;quiz=null;zoom=1}
   B=+i;L=+l;page=+p;book=books[B];lesson=book.items[L];
   state.current=B;record(B).page=page;record(B).index=L;save();reader()
  }else if(section==='write')writing();else if(section==='progress')progress();else shelf();
@@ -390,6 +392,7 @@ document.addEventListener('click',e=>{
  stop();
  if(modal.open)modal.close();
  switch(act){
+  case 'recall':case 'readAgain':case 'fill':case 'hearModel':case 'pace':studyAction(act,i,el);break;
   case 'shelf':case 'progress':case 'write':route(act);break;
   case 'grade':
    filter=i;document.querySelectorAll('.filters button').forEach((b,k)=>{b.classList.toggle('chosen',k===i);b.setAttribute('aria-pressed',String(k===i))});

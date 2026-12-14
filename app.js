@@ -38,9 +38,9 @@ function chooseBook(id,voice=true){
   activeBook=id;key=bookKey(id);
   ({units,lessons}=books[id]);
   const muted=state.muted;
-  state=saved[id]||{current:0,records:{}};
+  state=saved[id]||{current:null,records:{}};
   state.muted=muted;
-  enter(lessons[state.current]?state.current:0,voice);
+  enter(Math.max(0,lessons.findIndex(l=>l.saveId===state.current)),voice);
   scrollTo(0,0);
 }
 function shelf(){
@@ -68,7 +68,7 @@ function shelf(){
     '<div class="shelf-grid">'+times(6,i=>'<section class="grade-group g'+i+'"><h2><b>'+(i+1)+'</b>'+bi([cn[i+1]+'年级','Grade '+(i+1)])+'</h2><div>'+row(2*i)+row(2*i+1)+'</div></section>').join('')+'</div>';
   scrollTo(0,0);
 }
-const record=id=>state.records[id]??={mode:'learn',step:0,stars:0,answered:false};
+const record=id=>state.records[lessons[id].saveId]??={mode:'learn',step:0,stars:0,answered:false};
 const total=()=>Object.values(state.records).reduce((a,r)=>a+r.stars,0);
 const completed=ids=>ids.filter(id=>record(id).stars===5).length;
 let lessonNow,progress,question,numbered=[],revealed=false,solved=false,wrong=[],message,help=false;
@@ -122,7 +122,7 @@ function header(){
 const learning=()=>progress.mode==='learn';
 const finished=()=>progress.mode==='done';
 function enter(id,voice=true){
-  state.current=id; lessonNow=lessons[id];progress=record(id);reset(voice);
+  state.current=lessons[id].saveId; lessonNow=lessons[id];progress=record(id);reset(voice);
 }
 function reset(voice=true){
   stop();

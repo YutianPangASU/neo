@@ -54,7 +54,7 @@ function L(page,title,prompt,method,values,build){
     let [text,answer,work,pic,choices]=build(...(Array.isArray(row)?row:[row]),i);
     if(typeof answer==='number') answer=round(answer);
     const q=Q(ask,{card:true,text,work,pic},answer,choices||options(answer,i));
-    if(typeof text==='string' && text.endsWith('= ?') && !/[()\[\]x]/.test(text) && text.length<28){
+    if(typeof text==='string' && text.endsWith('= ?') && /^[\d .+−×÷/%=?]+$/.test(text) && !/\d{5}/.test(text) && text.length<28){
       q.narration=mathReading(text);
     }
     q.hint=how; q.feedback=pair('答对了！','Well done!');
@@ -676,5 +676,21 @@ L(99,'数学思考|Mathematical thinking','每两人握一次手，共握几次�
 L(108,'有趣的平衡|Balance a lever','相同砝码按图摆放。右边要放几个才平衡？|Use equal weights. How many on the right will balance the lever?',
  '两边砝码个数和距离的乘积要相等。|The number of weights times the distance must match on both sides.',
  triplets,(a,b,c)=>[`${a} × ${b*c} = ? × ${b}`,a*c,`${a} × ${b*c} ÷ ${b}`]);
+// Keep the first release's numeric storage keys, independent of the new page order.
+for(const book of books)for(const l of book.lessons)l.saveId=l.id;
+extendCurriculum({L,form,round,frac,gcd,range,convert,table,arithmetic,compareQ,
+  compareOptions,sortPrompt,solve,fill,parts,rect,tri,dims,triplets,fractions,
+  radii,compass,diagNames,labels,mul,diff,point,bars,percent,unlike,trees,remRows});
+for (const book of books.slice(1)){
+  const {units,lessons}=book;
+  for (const l of lessons){
+    if(l.saveId!==undefined)continue;
+    l.saveId='skill-'+l.title[0];
+    l.unit=units.findLastIndex(u=>Number(u.pages)<=Number(l.pages));
+  }
+  lessons.sort((a,b)=>Number(a.pages)-Number(b.pages));
+  units.forEach(u=>u.list=[]);
+  lessons.forEach((l,id)=>{l.id=id;units[l.unit].list.push(id);});
+}
 [units,lessons]=[books[0].units,books[0].lessons];
 }

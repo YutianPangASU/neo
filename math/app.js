@@ -44,6 +44,8 @@ function chooseBook(id,voice=true){
   enter(Math.max(0,lessons.findIndex(l=>l.saveId===state.current)),voice);
   scrollTo(0,0);
 }
+// Link to the sister site only online. Home copies have no science folder beside them.
+const online=['yutianpang.com','www.yutianpang.com','yutianpangasu.github.io'].includes(location.hostname);
 function shelf(){
   stop();
   if($('menu').open)$('menu').close();
@@ -66,7 +68,8 @@ function shelf(){
   $('main').innerHTML='<div class="welcome"><div>'+bi(['选一选，你要学哪一册？','Choose your grade and book.'])+'</div>'+sprite(0)+'</div>'+
     '<div class="shelf-label">'+icon('book',22)+bi(['人教版 · 小学数学','Elementary Math'])+
     '<div>'+bi(['已完成课数 / 总课数','Lessons completed / total'])+'</div></div>'+
-    '<div class="shelf-grid">'+times(6,i=>'<section class="grade-group g'+i+'"><h2><b>'+(i+1)+'</b>'+bi([cn[i+1]+'年级','Grade '+(i+1)])+'</h2><div>'+row(2*i)+row(2*i+1)+'</div></section>').join('')+'</div>';
+    '<div class="shelf-grid">'+times(6,i=>'<section class="grade-group g'+i+'"><h2><b>'+(i+1)+'</b>'+bi([cn[i+1]+'年级','Grade '+(i+1)])+'</h2><div>'+row(2*i)+row(2*i+1)+'</div></section>').join('')+'</div>'+
+    (online?'<div class="subjects"><a href="../science/">'+bi(['科学','Science'])+'</a></div>':'');
   scrollTo(0,0);
 }
 const record=id=>state.records[lessons[id].saveId]??={mode:'learn',step:0,stars:0,answered:false};

@@ -228,3 +228,7 @@ nav button{gap:3px}nav button .pair small{font-size:.75rem}.actions button{paddi
 .pace[aria-pressed="true"]{background:var(--soft)}
 .lessonModel+.guide{border-top:1px solid var(--border);padding-top:13px}
 @media(max-width:710px){.reader .sheet{max-height:48dvh}.readhead .outline{padding-inline:10px}}
+
+.subjects{display:flex;justify-content:center;margin-top:14px}
+.subjects a{min-width:88px;padding:8px 16px;color:var(--jade);text-align:center;text-decoration:none;border-radius:13px}
+.subjects a:hover,.subjects a:focus-visible{background:var(--soft)}

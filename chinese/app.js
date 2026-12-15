@@ -98,7 +98,7 @@ function shelf(){
  <div class="filters">${Array.from({length:7},(_,i)=>btn('grade:'+i,i?numerals[i]+'年级':'全部',i?'Grade '+i:'All','',i===filter?'chosen':'',`aria-pressed="${i===filter}"`)).join('')}</div>
  ${round('search','search','搜索课文 · Find a lesson')}</section>
  <div class="library"></div>
- <footer>${pair('人教版 · 统编小学语文 · 全十二册','People’s Education Press · 12 elementary Chinese textbooks')}</footer>`;
+ <footer>${pair('人教版 · 统编小学语文 · 全十二册','People’s Education Press · 12 elementary Chinese textbooks')}${onPages?`<div class="subjects"><a href="../science/">${pair('科学','Science')}</a></div>`:''}</footer>`;
  library();
 }
 function library(){

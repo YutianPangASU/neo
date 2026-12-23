@@ -106,7 +106,7 @@ function library(){
   if(filter&&grade(b)!==filter)return '';
   const r=record(i),n=r.done.length,t=b.items.length;
   return `<button class="volume" data-do="book:${i}">
-   <div class="cover"><img src="covers/${b.key}.webp" width="543" height="767" alt="${label(b)[0]}">${r.page?'<i>'+ico('mark',18)+'</i>':''}</div>
+   <div class="cover"><img decoding="async" loading="lazy" src="thumbs/${b.key}.webp" width="543" height="767" alt="${label(b)[0]}">${r.page?'<i>'+ico('mark',18)+'</i>':''}</div>
    <div class="bookname">${pair(...label(b))}</div>
    <div class="bookscore">${meter(n,t)}<span>${n} / ${t}</span></div></button>`
  }).join('')
@@ -115,7 +115,7 @@ function progress(){
  main.innerHTML=`<section class="page-title"><h1>${pair('学习进度','Learning progress')}</h1></section>
  <section class="stats">${[['done','完成课目','Entries completed','check'],['seen','读过的页数','Pages opened','book'],['written','练过的字次','Writing activities','pen'],['marks','书签','Bookmarks','mark']].map(([key,zh,en,ic])=>`<div>${ico(ic,25)}<strong>${total(key)}</strong>${pair(zh,en)}</div>`).join('')}</section>
  <div class="rows">${books.map((b,i)=>{
-  const r=record(i);return `<article><button class="summary" data-do="resume:${i}"><img src="covers/${b.key}.webp" width="54" alt="">
+  const r=record(i);return `<article><button class="summary" data-do="resume:${i}"><img decoding="async" loading="lazy" src="thumbs/${b.key}.webp" width="54" alt="">
    ${pair(...label(b))}<div>${meter(r.done.length,b.items.length)}${pair(r.done.length+' / '+b.items.length+' 项',r.seen.length+' / '+b.count+' pages opened')}</div>${ico('book')}</button>
    ${r.marks.map(p=>btn('markpage:'+i+':'+p,bookPage(b,p)[0],bookPage(b,p)[1],'mark','marklink')).join('')}</article>`
  }).join('')}</div>
@@ -168,29 +168,19 @@ function textbookPdf(b){
  const source='https://raw.githubusercontent.com/TapXWorld/ChinaTextbook/e2b3f62213c77bb8c33c5be355f97625ea1b8b61/';
  return source+encodeURI('小学/语文/统编版/义务教育教科书·语文'+label(b)[0]+'.pdf')
 }
-let pdfModule,docTask,docKey,drawId=0;
+// Byte lengths of the pinned PDF revision above.
+const bookBytes={'1a':10926278,'1b':12372511,'2a':14038295,'2b':13606986,'3a':13264541,'3b':13725984,'4a':16760155,'4b':12055004,'5a':9713159,'5b':16735209,'6a':17014217,'6b':12860255};
+let currentPDF,drawId=0;
 async function renderPage(){
  const canvas=$('#pdf'),area=$('.sheet'),token=++drawId;
  const p=page,b=book,i=B;
  try{
-  const pdf=await (pdfModule??=import('./pdf/legacy/build/pdf.min.mjs'));
-  if(token!==drawId)return;
-  if(docKey!==b.key){
-   if(docTask)docTask.destroy().catch(()=>{});
-   // Resolve worker assets from the site, not the worker's nested directory.
-   const assets=new URL('./pdf/',document.baseURI).href;
-   pdf.GlobalWorkerOptions.workerSrc=assets+'legacy/build/pdf.worker.min.mjs';
-   docKey=b.key;
-   docTask=pdf.getDocument({url:textbookPdf(b),isEvalSupported:false,
-    cMapUrl:assets+'cmaps/',cMapPacked:true,standardFontDataUrl:assets+'standard_fonts/',wasmUrl:assets+'wasm/'})
+  const url=textbookPdf(b);
+  if(currentPDF?.url!==url){
+   currentPDF?.close();
+   currentPDF=new Textbook(url,bookBytes[b.key])
   }
-  const doc=await docTask.promise;
-  if(token!==drawId)return;
-  const leaf=await doc.getPage(p);
-  if(token!==drawId)return;
-  const viewport=leaf.getViewport({scale:Math.min(4,Math.max(2.4,zoom*1.75))});
-  canvas.width=viewport.width;canvas.height=viewport.height;
-  await leaf.render({canvasContext:canvas.getContext('2d'),viewport}).promise;
+  await currentPDF.draw(canvas,p,()=>Math.min(4,Math.max(2.4,zoom*1.75)));
   if(token!==drawId)return;
   area.classList.remove('loading');canvas.dataset.ready=p;
   const r=record(i);
@@ -198,7 +188,7 @@ async function renderPage(){
   readCount()
  }catch(e){
   if(token!==drawId)return;
-  console.error(e);docKey=null;area.classList.remove('loading');
+  console.error(e);currentPDF?.close();currentPDF=null;area.classList.remove('loading');
   area.innerHTML=`<div class="pdferror">${pair('请打开原书阅读本页','Open this page in the original PDF.')}${pdfLink()}${btn('retryPage','重新加载','Reload','','outline')}</div>`
  }
 }
@@ -231,7 +221,7 @@ function reader(){
  <div class="bottom">${btn('prev','上一页','Previous','','flat',page===1?'disabled':'')}${btn('jumpbox','PDF '+page+' / '+book.count,'Go to page','','flat')}${btn('next','下一页','Next','','flat',page===book.count?'disabled':'')}</div></section>
  <aside class="companion"></aside></div>`;
  if(isLesson)drawGuide();
- else $('.companion').innerHTML=`<section class="panel extra"><img src="covers/${book.key}.webp" width="110" alt=""><h2>${pair(...label(book))}</h2>${btn('contents','课文目录','Contents','list','outline')}${btn('resumeHere','回到课文','Go to lesson','book','primary')}</section>`;
+ else $('.companion').innerHTML=`<section class="panel extra"><img decoding="async" loading="lazy" src="thumbs/${book.key}.webp" width="110" alt=""><h2>${pair(...label(book))}</h2>${btn('contents','课文目录','Contents','list','outline')}${btn('resumeHere','回到课文','Go to lesson','book','primary')}</section>`;
  renderPage()
 }
 function wordBlock(){

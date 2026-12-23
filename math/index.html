@@ -5,21 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
   <title>小狐数学 · Little Fox Math</title>
-  <link rel="icon" href="art/sprite0.webp">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="icon" href="art/small/sprite0.webp">
+  <link rel="stylesheet" href="styles.css?v=pages1">
   <script defer src="course.js"></script>
   <script defer src="depth.js"></script>
   <script defer src="books.js"></script>
   <script defer src="models.js"></script>
-  <script defer src="audio.js"></script>
-  
-  <script defer src="teaching.js"></script>
   <script defer src="class.js"></script>
-  <script defer src="app.js"></script>
+  <script defer src="app.js?v=pages1"></script>
+  <script defer fetchpriority="low" src="audio.js"></script>
+  <script defer fetchpriority="low" src="teaching.js"></script>
 </head>
 <body>
   <header><div class="wrap bar">
-    <button class="logo" data-action="shelf" aria-label="书架 · Bookshelf"><img src="art/sprite0.webp" alt=""><div>小狐数学<small lang="en">Little Fox Math</small></div></button>
+    <button class="logo" data-action="shelf" aria-label="书架 · Bookshelf"><img src="art/small/sprite0.webp" alt=""><div>小狐数学<small lang="en">Little Fox Math</small></div></button>
     <button class="grade" id="grade" data-action="shelf"></button>
     <nav>
       <button id="directory" data-action="menu" aria-haspopup="dialog"></button>
@@ -30,7 +29,7 @@
   <main class="wrap" id="main"></main>
   <dialog id="menu" aria-labelledby="menu-title"></dialog>
   <dialog id="textbook" aria-label="课本 · Textbook"></dialog>
-  <audio id="teacher" preload="auto"></audio>
+  <audio id="teacher" preload="none"></audio>
   <div id="status" class="sr" role="status"></div>
 </body>
 </html>

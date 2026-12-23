@@ -24,10 +24,34 @@ function bookCharacters(b){
 let bank='lesson',pen=null,writer=null;
 const ink=Object.create(null);
 const writerHost=document.createElement('div');
+// Keep the lesson character lists off the bookshelf and reading path.
+let practiceLoad;
+function loadPractice(container,resume){
+ const status=document.createElement('div');
+ status.setAttribute('role','status');
+ status.innerHTML=pair('正在加载练字题…','Loading writing questions…');
+ container.replaceChildren(status);
+ practiceLoad??=new Promise((resolve,reject)=>{
+  const script=document.createElement('script');
+  script.src='practice.js';
+  script.onload=()=>typeof practice==='object'?resolve():reject();
+  script.onerror=reject;
+  document.head.append(script)
+ });
+ practiceLoad.then(()=>{
+  if(status.isConnected)resume()
+ },()=>{
+  practiceLoad=null;
+  if(!status.isConnected)return;
+  status.innerHTML=btn('retryPractice','重新加载练字题','Retry writing questions','','outline');
+  status.querySelector('button').onclick=resume
+ })
+}
 function selectBook(index){
  return `<select aria-label="选择课本 · Select book" id="choose">${books.map((b,i)=>`<option value="${i}" ${index===i?'selected':''}>${label(b).join(' · ')}</option>`).join('')}</select>`
 }
 function writing(index=record(state.current).index){
+ if(typeof practice==='undefined')return loadPractice(main,()=>writing(index));
  B=state.current;book=books[B];L=index;lesson=book.items[L];
  if(bank==='recognize'&&!book.recognize)bank='write';
  const tabs=[['lesson','分课','Lessons'],['write','写字表','Writing list'],['recognize','识字表','Reading list'],['all','全册','Whole book'],['focus','课内词','Study words']];
@@ -58,6 +82,7 @@ function writing(index=record(state.current).index){
  beginWriting()
 }
 function beginWriting(expanded=false,index=0){
+ if(typeof practice==='undefined')return loadPractice($('#lessonWriting'),()=>beginWriting(expanded,index));
  const inReader=section==='read',source=inReader?'lesson':bank;
  const sets=lessonSets(book,L);
  let chars,readings;

@@ -36,7 +36,7 @@ h1 .bi>span:after{content:"";width:29px;height:30px;position:absolute;top:-6px;r
 .tabs .active{background:var(--purple);color:white;box-shadow:0 3px 7px #653acf33}
 .active small,.primary small{color:#f0edff}
 .lesson{background:white;border-radius:34px;box-shadow:0 9px 0 #e8e3f7,0 17px 36px #4639860c;border:1px solid #e9e5f6;padding:16px}
-.scene{width:100%;height:clamp(398px,49vh,490px);position:relative;overflow:hidden;background:#bcdf73 url("art/meadow.webp") center center/100% 100% no-repeat;border-radius:23px;isolation:isolate;container-type:inline-size}
+.scene{width:100%;height:clamp(398px,49vh,490px);position:relative;overflow:hidden;background:#bcdf73 url("art/meadow-1440.webp") center center/100% 100% no-repeat;border-radius:23px;isolation:isolate;container-type:inline-size}
 .guide{position:absolute;z-index:3;left:3%;top:6%;gap:21px;max-width:93%;pointer-events:none}
 .fox{width:clamp(65px,8.4cqw,94px);aspect-ratio:1;background:#fff5d9;border-radius:50%;border:4px solid white;box-shadow:0 3px 9px #55462622;flex-shrink:0}
 .fox img{width:108%;margin:-5% 0 0 -4%}
@@ -244,7 +244,7 @@ details[open] summary .icon{transform:rotate(180deg)}
 .on-shelf .grade{display:flex;margin-left:auto;color:#6042bb;text-align:right;background:none;border:0;padding-right:0}
 .on-shelf .bar{height:76px}
 
-.welcome{display:flex;align-items:center;position:relative;isolation:isolate;overflow:hidden;height:clamp(140px,18vh,198px);margin:24px 0 18px;border-radius:26px;background:url('art/meadow.webp') center 45%/cover;box-shadow:0 5px 0 #ddd8ed}
+.welcome{display:flex;align-items:center;position:relative;isolation:isolate;overflow:hidden;height:clamp(140px,18vh,198px);margin:24px 0 18px;border-radius:26px;background:url('art/meadow-1440.webp') center 45%/cover;box-shadow:0 5px 0 #ddd8ed}
 .welcome>div{margin-left:5%;font-size:clamp(1.4rem,2.25vw,2rem);font-weight:900;background:white;padding:16px 26px;border-radius:20px;box-shadow:0 4px 0 #26283b15;position:relative}
 .welcome>div:after{content:"";position:absolute;top:60%;right:-18px;clip-path:polygon(0 0,100% 75%,0 100%);background:white;width:20px;height:26px}
 .welcome small{font-size:1.04rem;margin-top:6px}

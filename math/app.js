@@ -15,7 +15,7 @@ const icons={
 const icon=(name,size=24)=>'<svg class="icon" aria-hidden="true" width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round">'+icons[name]+'</svg>';
 const bi=([z,e])=>'<span class="bi"><span>'+z+'</span><small lang="en">'+e+'</small></span>';
 const tile=(action,cls,ico,z,e,extra='')=>'<button class="'+cls+'" data-action="'+action+'" '+extra+'>'+(ico?icon(ico):'')+bi([z,e])+'</button>';
-const sprite=i=>'<img draggable="false" alt="" src="art/sprite'+i+'.webp">';
+const sprite=i=>'<img draggable="false" alt="" src="art/small/sprite'+i+'.webp">';
 const baseKey='little-fox-grade-one-v1', lastKey='little-fox-active-book';
 const bookKey=id=>id===0?baseKey:'little-fox-book-'+id+'-v1';
 function read(id){
@@ -76,7 +76,6 @@ const record=id=>state.records[lessons[id].saveId]??={mode:'learn',step:0,stars:
 const total=()=>Object.values(state.records).reduce((a,r)=>a+r.stars,0);
 const completed=ids=>ids.filter(id=>record(id).stars===5).length;
 let lessonNow,progress,question,numbered=[],revealed=false,solved=false,wrong=[],message,help=false;
-for(const k in clips)if(!k.startsWith('en:'))clips[k]+='?voice=zf006';
 const teacher=$('teacher');
 // One active queue per interaction. Starting a new action cancels both languages.
 let speechId=0;
@@ -304,8 +303,15 @@ document.addEventListener('click',event=>{
   if(!button||button.disabled)return;
   const i=Number(button.dataset.index);
   switch(button.dataset.action){
-    case 'shelf':shelf();break;
-    case 'book':chooseBook(i);break;
+    case 'reload':location.reload();break;
+    case 'shelf':pendingBook=null;shelf();break;
+    case 'book':
+      if(lessonsReady)chooseBook(i);
+      else{
+        pendingBook=i;
+        $('main').querySelector('.welcome>div').innerHTML=bi(['正在打开课本…','Opening book…']);
+      }
+      break;
     case 'menu':directory();break;
     case 'progress':directory(true);break;
     case 'close':$('menu').close();break;
@@ -360,8 +366,19 @@ $('menu').addEventListener('click',e=>{
 });
 let last=saved[0]?0:-1;
 try{const stored=localStorage.getItem(lastKey);if(stored!==null&&saved[Number(stored)])last=Number(stored);}catch{}
-if(last>=0){
-  state.muted=!!saved[last].muted;
-  chooseBook(last,false);
-  teacher.src=clips[spokenLine()[0]];
-}else shelf();
+// Build the shelf as soon as the course list is ready. The two larger
+// narration and teaching scripts are deferred until after this script.
+let lessonsReady=false,pendingBook=null;
+if(last<0)shelf();
+document.addEventListener('DOMContentLoaded',()=>{
+  if(typeof workshops==='undefined'||typeof clips==='undefined'){
+    $('main').innerHTML=tile('reload','primary','repeat','课本加载失败，重试','Books unavailable. Retry');
+    return;
+  }
+  for(const k in clips)if(!k.startsWith('en:'))clips[k]+='?voice=zf006';
+  lessonsReady=true;
+  if(last>=0){
+    state.muted=!!saved[last].muted;
+    chooseBook(last,false);
+  }else if(pendingBook!==null)chooseBook(pendingBook);
+});

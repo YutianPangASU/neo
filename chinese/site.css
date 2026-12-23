@@ -21,7 +21,7 @@ nav button.active,nav button.active small,nav button:hover,.flat:hover,.pdfLink:
 nav button.active:after{content:"";position:absolute;bottom:0;background:var(--jade);height:3px;border-radius:6px;width:100%}
 .sound{background:#ecf4ee;border-radius:99px;padding:10px 20px;color:var(--jade);font-size:.94rem}
 .sound small{font-size:.75rem;color:inherit}
-.hero{margin:30px 0 35px;background:#e1f0dc url(mountains.webp) center 55%/cover no-repeat;border-radius:25px;min-height:clamp(286px,25vw,340px);display:flex;align-items:center;isolation:isolate;overflow:hidden;position:relative}
+.hero{margin:30px 0 35px;background:#e1f0dc url(mountains-1440.webp) center 55%/cover no-repeat;border-radius:25px;min-height:clamp(286px,25vw,340px);display:flex;align-items:center;isolation:isolate;overflow:hidden;position:relative}
 .hero:before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#f2f7e9c2 0,#f2f7e955 31%,transparent 57%);z-index:-1}
 .hero-in{padding:26px 4.45%;width:54%;max-width:640px}
 .level,.level small{color:var(--jade)}.level{display:flex;align-items:center;gap:9px;font-weight:700;letter-spacing:.1em}

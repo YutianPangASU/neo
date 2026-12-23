@@ -96,7 +96,7 @@ function showBooks(){
  if(grade&&+x.id[0]!==grade)return '';
  const n=count(i),d=x.lessons.length;
  return `<button data-do="contents:${i}" class="volume">
- <span class="cover"><img src="covers/${x.id}.webp" width="490" height="686" alt="${x.zh}">${st.started&&st.last[0]===i?'<i>'+icon('flag',18)+'</i>':''}</span>
+ <span class="cover"><img decoding="async" loading="lazy" src="thumbs/${x.id}.webp" width="490" height="686" alt="${x.zh}">${st.started&&st.last[0]===i?'<i>'+icon('flag',18)+'</i>':''}</span>
  ${bi([x.zh,x.en])}<span class="done">${meter(n,d)}<span>${n} / ${d}</span></span></button>`
  }).join('')
 }
@@ -132,7 +132,7 @@ function progress(){
  const n=total(),stars=Object.values(st.marks).reduce((a,m)=>a+(m===3?2:1),0);
  main.innerHTML='<h1 class="title">'+bi(['我的学习进度','My progress'])+'</h1><section class="scores">'+
  [[n+' / '+N,'完成课程','Lessons complete','book'],[stars,'答题星星','Stars earned','star'],[Object.values(st.seen).filter(x=>x===3).length+' / '+labs.length,'完成实验','Labs explored','lab']].map(([v,z,e,i])=>'<article>'+icon(i,30)+'<strong>'+v+'</strong>'+bi([z,e])+'</article>').join('')+'</section><div class="progress">'+
- books.map((x,a)=>`<button class="bookrow" data-do="contents:${a}"><img src="covers/${x.id}.webp" width="54" alt=""><span>${bi([x.zh,x.en])}${meter(count(a),x.lessons.length)}</span><b>${count(a)} / ${x.lessons.length}</b>${icon('next')}</button>`).join('')+'</div>';
+ books.map((x,a)=>`<button class="bookrow" data-do="contents:${a}"><img decoding="async" loading="lazy" src="thumbs/${x.id}.webp" width="54" alt=""><span>${bi([x.zh,x.en])}${meter(count(a),x.lessons.length)}</span><b>${count(a)} / ${x.lessons.length}</b>${icon('next')}</button>`).join('')+'</div>';
  const ids=books.flatMap((x,a)=>x.lessons.flatMap((y,j)=>st.notes[id(a,j)]?[[a,j]]:[]));
  if(ids.length){
   main.insertAdjacentHTML('beforeend','<h2 class="title">'+bi(['我的发现','My observations'])+'</h2><div class="journal">'+ids.map(([a,j])=>lessonRow(a,j,true)+'<p></p>').join('')+'</div>');
@@ -180,7 +180,7 @@ function learn(){
   w.className='read';w.innerHTML=textbook(b,P)+'<div>'+guide()+note()+'</div>';drawPage(b,P)
  }else{
   w.className='study';w.innerHTML='<div>'+guide()+note()+'</div>'+(labIdx<0?
-   `<section class="panel peek"><div class="line"><h2>${icon('book')}${bi(['课本观察窗','In the textbook'])}</h2>${btn('read','放大阅读','Read page','search','soft')}</div><button class="page" data-do="read"><span class="empty"><span class="spinner"></span>${bi(['打开课本第 '+l.page+' 页','Opening page '+l.page+' · '+Math.round(b.bytes/1e6)+' MB'])}</span><canvas id="paper" aria-label="课本 ${l.page}"></canvas></button></section>`:model());
+   `<section class="panel peek"><div class="line"><h2>${icon('book')}${bi(['课本观察窗','In the textbook'])}</h2>${btn('read','放大阅读','Read page','search','soft')}</div><button class="page" data-do="read"><span class="empty"><span class="spinner"></span>${bi(['打开课本第 '+l.page+' 页','Opening page '+l.page+'…'])}</span><canvas id="paper" aria-label="课本 ${l.page}"></canvas></button></section>`:model());
   if(labIdx<0)drawPage(b,p)
  }
  $('#notes').value=st.notes[K]||''

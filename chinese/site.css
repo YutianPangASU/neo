@@ -207,7 +207,6 @@ nav button{gap:3px}nav button .pair small{font-size:.75rem}.actions button{paddi
 .wordlist.bank{grid-template-columns:repeat(auto-fit,minmax(48px,1fr));gap:6px}
 .wordlist.bank button{font-size:1.35rem;justify-self:stretch;padding:8px 3px}
 .bankhead{display:flex;align-items:center;justify-content:space-between}
-.readings{text-align:center;color:var(--jade);font-size:1.24rem;font-weight:650;margin-top:15px}
 .listbtn{margin:15px 0;width:100%}
 .complete{position:relative}
 .wordlist .complete:after{position:absolute;right:3px;top:0;color:var(--jade);font-size:.8rem}
@@ -232,3 +231,45 @@ nav button{gap:3px}nav button .pair small{font-size:.75rem}.actions button{paddi
 .subjects{display:flex;justify-content:center;margin-top:14px}
 .subjects a{min-width:88px;padding:8px 16px;color:var(--jade);text-align:center;text-decoration:none;border-radius:13px}
 .subjects a:hover,.subjects a:focus-visible{background:var(--soft)}
+
+/* Character questions in the reader and the practice room */
+.banks{background:white;border:1px solid var(--border);border-radius:17px;margin-bottom:16px}
+.lessonpicker,.scopes,.penprompt,#penProgress{display:flex;align-items:center;gap:12px}
+.lessonpicker{margin-bottom:16px;flex-wrap:wrap}
+#chooseLesson{flex:1;min-width:0;text-overflow:ellipsis}
+#findLetter{display:flex;align-items:stretch;gap:10px;max-width:440px;margin:0 0 16px}
+#findLetter input{margin:0;flex:1;min-width:0}
+#scope:not(:empty){min-width:300px}
+.scopes{gap:4px;padding:4px;border-radius:13px;background:#f1f5f1}
+.scopes button{flex:1;border-radius:10px;font-size:.93rem;min-height:49px;padding:5px 10px}
+.scopes [aria-pressed=true]{background:white;box-shadow:0 1px 5px #184e4021;color:var(--jade)}
+#lessonWriting .scopes,.workbench .word{margin-bottom:10px}
+.writingbox{scroll-margin-top:12px}
+.penprompt{margin:8px 0 15px;justify-content:center;gap:16px;border-radius:14px;background:#edf6ef;padding:10px;color:var(--jade);font-weight:650;text-align:center}
+.penprompt b{font:700 2.6rem/1.22 var(--serif);color:var(--ink)}
+.penprompt .pair{min-width:0;overflow-wrap:anywhere}
+.penprompt .pair:last-child{font-size:1.1rem}
+#grid canvas{width:210px;height:210px;display:block;position:relative}
+.penctrl{gap:7px}
+.penctrl button{padding:8px 4px}
+#feedback{display:flex;align-items:center;justify-content:center;gap:10px;min-height:44px}
+#feedback button{background:var(--soft);padding:5px 8px}
+#penProgress{color:var(--jade);font-size:.9rem;margin-top:10px}
+.listwrap #penProgress{margin:0;padding:15px 19px 0}
+.wordlist.bank.characters,.workbench .wordlist.bank{max-height:156px;overflow:auto;padding:5px 2px;border:0;border-radius:0;box-shadow:none;align-items:stretch}
+.workbench .wordlist.bank{margin:14px 0 0}
+.wordlist.bank.characters{grid-template-columns:repeat(auto-fill,minmax(41px,1fr));max-height:105px;margin:0 0 6px}
+.wordlist.bank.characters button{min-height:44px;font-size:1.22rem;padding:5px 1px}
+.wordlist.bank .chosen{border-color:var(--jade);box-shadow:inset 0 0 0 1px var(--jade)}
+.wordlist.bank.concealed,.writing:has(.recalling) .listwrap .wordlist{visibility:hidden}
+.workbench:has(.recalling) .word>div{visibility:hidden}
+@media(max-width:710px){
+ .banks{padding:5px;gap:2px}
+ .banks button{padding:6px 2px;font-size:.9rem}
+ .banks small{font-size:.73rem}
+ .lessonpicker{display:grid;grid-template-columns:minmax(0,1fr);gap:9px}
+ #scope:not(:empty){min-width:0}
+ .writingbox .flat{padding-inline:5px}
+ .writingbox .penprompt{gap:10px}
+ .writing .workbench,.panelmain:has(#lessonWriting){padding:14px}
+}

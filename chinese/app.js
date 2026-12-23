@@ -41,7 +41,7 @@ function save(){
 }
 const record=i=>state.saved[i]??={index:0,done:[],seen:[],notes:{},scores:{},marks:[],written:[]};
 const total=key=>books.reduce((a,b,i)=>a+record(i)[key].length,0);
-let B,L,book,lesson,page,filter=0,zoom=1,section='shelf',tab='learn',quiz=null,writer=null,wordIndex=0;
+let B,L,book,lesson,page,filter=0,zoom=1,section='shelf',tab='learn',quiz=null;
 for(const k in clips)if(k.startsWith('zh'))clips[k]+='?voice=zf006';
 const audio=$('#audio');
 let turn=0;
@@ -120,38 +120,6 @@ function progress(){
    ${r.marks.map(p=>btn('markpage:'+i+':'+p,bookPage(b,p)[0],bookPage(b,p)[1],'mark','marklink')).join('')}</article>`
  }).join('')}</div>
  <footer>${pair('进度保存在当前设备的浏览器中。','Progress is saved in this browser on this device.')}</footer>`;
-}
-let bank='focus',bankIndex=0;
-function writing(){
- B=state.current;book=books[B];L=record(B).index;lesson=book.items[L];wordIndex=0;bankIndex=0;
- if(bank!=='focus'&&!book[bank])bank='focus';
- main.innerHTML=`<div class="page-title"><h1>${pair('汉字练习','Writing practice')}</h1>${selectBook(B)}</div>
- <div class="writing"><div class="workbench"></div><div class="listwrap"><div class="tabs">${[['focus','课内词','Lesson words'],['write','写字表','Writing list'],['recognize','识字表','Reading list']].map(([id,zh,en])=>
-  id==='recognize'&&!book.recognize?'':btn('bank:'+id,zh,en,'',bank===id?'chosen':'')).join('')}</div><div class="wordlist"></div></div></div>`;
- drawWords()
-}
-function selectBook(index){return `<select aria-label="选择课本 · Select book" id="choose">${books.map((b,i)=>`<option value="${i}" ${index===i?'selected':''}>${label(b).join(' · ')}</option>`).join('')}</select>`}
-function drawWords(){
- if(bank!=='focus'){
-  const c=book[bank][bankIndex];
-  wordIndex=0;L=bank+bankIndex;lesson={word:[c,''],py:sounds[c].join(' · ')};
-  $('.wordlist').classList.add('bank');
-  $('.wordlist').innerHTML=Array.from(book[bank],(ch,i)=>
-   `<button data-do="letter:${i}" class="${i===bankIndex?'chosen ':''}${record(B).written.includes(ch)?'complete':''}">${ch}</button>`).join('');
-  $('.workbench').innerHTML=`<div class="bankhead">${btn('letter:'+(bankIndex-1),'上一个','Previous','','flat',bankIndex?'':'disabled')}
-    <strong>${bankIndex+1} / ${book[bank].length}</strong>${btn('letter:'+(bankIndex+1),'下一个','Next','','flat',bankIndex+1===book[bank].length?'disabled':'')}</div>
-    <div class="readings">${pair(lesson.py,'Possible readings')}</div>${penBlock()}`;
-  $('.wordlist .chosen')?.scrollIntoView({block:'nearest'});
- }else{
-  const unique=new Set();
-  $('.wordlist').innerHTML=book.items.map((x,i)=>{
-   if(unique.has(x.word[0]))return '';
-   unique.add(x.word[0]);
-   return btn('word:'+i,x.word[0],x.word[1],'',(record(B).written.includes(x.word[0])?'complete ':'')+(lesson.word[0]===x.word[0]?'chosen':''))
-  }).join('');
-  $('.workbench').innerHTML=wordBlock()+penBlock();
- }
- startPen();
 }
 function bookPage(b,p){
  const end=b.items.at(-1).end;
@@ -269,46 +237,25 @@ function reader(){
 function wordBlock(){
  return `<section class="word"><div><span class="py">${lesson.py}</span>${pair(...lesson.word)}</div>${round('hearWord','speaker','读词 · Listen to the word')}</section>`
 }
-function penBlock(){
- return `<div class="writingbox"><div class="characters">${[...lesson.word[0]].map((x,i)=>`<button data-do="char:${i}" class="${i===wordIndex?'chosen':''}">${x}</button>`).join('')}</div>
- <div id="grid"></div><div class="penctrl">${btn('demo','看笔顺','Strokes','play','outline')}${btn('trace','跟着写','Trace','pen','primary')}</div>
- <div id="feedback" aria-live="polite">${pair('先看笔顺，再动手写。','Watch the strokes, then try tracing.')}</div></div>`
-}
-function startPen(){
- if(writer)writer.cancelQuiz();
- const char=lesson.word[0][wordIndex],grid=$('#grid');
- grid.replaceChildren();
- writer=HanziWriter.create(grid,char,{charDataLoader:(c,resolve,reject)=>fetch('ink/'+c.codePointAt(0).toString(16)+'.json').then(r=>r.ok?r.json():Promise.reject(Error('no strokes for '+c))).then(resolve,reject),width:210,height:210,padding:14,strokeColor:'#193e39',drawingColor:'#097763',highlightColor:'#e75e36',outlineColor:'#cbded2',delayBetweenStrokes:240,strokeAnimationSpeed:.9,showOutline:true});
-}
-function trace(){
- const here=B,index=wordIndex,word=lesson.word[0],id=here+'-'+L+'-'+index;
- const feedback=$('#feedback');
- feedback.innerHTML=pair('沿着灰色笔画写。','Follow the gray outlines.');
- writer.quiz({showHintAfterMisses:2,onComplete:()=>{
-  if(!feedback.isConnected)return;
-  feedback.innerHTML=pair('写得好！','Well done!');
-  const r=record(here);
-  r.traces??={};r.traces[id]=true;
-  if([...word].every((_,i)=>r.traces[here+'-'+L+'-'+i])&&!r.written.includes(word))r.written.push(word);
-  save();talk(['完成了！','Well done!']);
-  if(section==='write'&&r.written.includes(word))document.querySelector('.wordlist .chosen')?.classList.add('complete')
- }})
-}
 function drawGuide(){
  const tabs=[['learn','导读','Guide'],['write','写字','Write'],['quiz','练习','Quiz']];
  const r=record(B);
  $('.companion').innerHTML=`<div class="panel"><div class="tabs">${tabs.map(([id,zh,en])=>btn('tab:'+id,zh,en,'',tab===id?'chosen':'')).join('')}</div>
- <div class="panelmain">${tab==='quiz'?'<div id="quiz"></div>':wordBlock() + (['识字表','写字表'].includes(lesson.title)?btn('practiceList','练习本表全部汉字','Practice the full list','pen','outline listbtn'):'')+(tab==='write'?penBlock():
+ <div class="panelmain">${tab==='quiz'?'<div id="quiz"></div>'+btn('tab:write','写字练习','Writing questions','pen','outline listbtn'):
+ tab==='write'?'<div id="lessonWriting"></div>':wordBlock() + (['识字表','写字表'].includes(lesson.title)?btn('practiceList','练习本表全部汉字','Practice the full list','pen','outline listbtn'):'')+
  modelCard()+`<div class="guide"><div>${pair('想一想','Think about it')}${round('hearGuide','speaker','读提示 · Listen to the guide')}</div>
  ${pair(...lesson.guide)}</div><label class="journal">${pair('我的笔记','My notes')}
- <textarea id="note" rows="3" placeholder="写在这里…   Write here…">${escapeHTML(r.notes[L]||'')}</textarea></label>`)}
+ <textarea id="note" rows="3" placeholder="写在这里…   Write here…">${escapeHTML(r.notes[L]||'')}</textarea></label>`}
  </div></div>
  <section class="panel donebox"><div id="readCount"></div>
  ${btn('finish',r.done.includes(L)?'已完成':'完成本课',r.done.includes(L)?'Completed':'Mark complete','check',r.done.includes(L)?'outline':'primary')}
  <div class="row">${btn('prevLesson','上一课','Previous lesson','','flat',!L?'disabled':'')}
  ${btn('nextLesson','下一课','Next lesson','','flat',L===book.items.length-1?'disabled':'')}</div></section>`;
  readCount();
- if(tab==='write')startPen();
+ if(tab==='write'){
+  if(pen?.entry===lesson)beginWriting(pen.expanded,pen.index);
+  else beginWriting()
+ }
  if(tab==='quiz')drawQuiz()
 }
 const questions=[['读一读，选出正确的拼音。','Read the word and choose its pinyin.'],['这个词是什么意思？','What does the word mean?'],['选出对应的汉字。','Choose the matching Chinese word.']];
@@ -362,14 +309,14 @@ function jumpbox(){
  $('#number').select()
 }
 function render(){
- stop();drawId++;if(modal.open)modal.close();writer?.cancelQuiz();writer=null;
+ stop();drawId++;if(modal.open)modal.close();writer?.cancelQuiz();
  let [s,i,l,p]=location.hash.slice(1).split('/');
  section=['read','progress','write'].includes(s)?s:'shelf';
  if(section==='read'&&(!books[+i]?.items[+l]||!Number.isInteger(+p)||+p<1||+p>books[+i].count))section='shelf';
  document.title='NeoChinese · 小学语文';header();
  if(section==='read'){
   const same=+i===B&&+l===L&&$('.reader');
-  if(!same){recall=null;tab='learn';wordIndex=0;quiz=null;zoom=1}
+  if(!same){recall=null;tab='learn';quiz=null;zoom=1}
   B=+i;L=+l;page=+p;book=books[B];lesson=book.items[L];
   state.current=B;record(B).page=page;record(B).index=L;save();reader()
  }else if(section==='write')writing();else if(section==='progress')progress();else shelf();
@@ -390,6 +337,7 @@ function acknowledge(){
 document.addEventListener('input',e=>{if(e.target.id==='note'){record(B).notes[L]=e.target.value;save()}});
 document.addEventListener('change',e=>{
  if(e.target.id==='choose'){state.current=+e.target.value;stop();save();writing()}
+ if(e.target.id==='chooseLesson'){stop();writing(+e.target.value)}
 });
 document.addEventListener('click',e=>{
  const el=e.target.closest('[data-do]');if(!el)return;
@@ -404,7 +352,8 @@ document.addEventListener('click',e=>{
  if(modal.open)modal.close();
  switch(act){
   case 'recall':case 'readAgain':case 'fill':case 'hearModel':case 'pace':studyAction(act,i,el);break;
-  case 'shelf':case 'progress':case 'write':route(act);break;
+  case 'shelf':case 'progress':route(act);break;
+  case 'write':bank='lesson';route(act);break;
   case 'grade':
    filter=i;document.querySelectorAll('.filters button').forEach((b,k)=>{b.classList.toggle('chosen',k===i);b.setAttribute('aria-pressed',String(k===i))});
    library();break;
@@ -429,14 +378,17 @@ document.addEventListener('click',e=>{
    r.marks=on?r.marks.filter(p=>p!==page):[...r.marks,page];save();
    el.classList.toggle('bookmarked',!on);toast(...(on?['书签已移除','Bookmark removed']:['书签已保存','Bookmark saved']));break
   }
-  case 'tab':writer?.cancelQuiz();tab=x;wordIndex=0;drawGuide();break;
-  case 'bank':bank=x;writing();break;
-  case 'letter':bankIndex=i;drawWords();if(innerWidth<=710)$('.workbench').scrollIntoView({block:'start'});break;
+  case 'tab':writer?.cancelQuiz();tab=x;drawGuide();break;
+  case 'bank':bank=x;writing(L);break;
+  case 'scope':beginWriting(x==='all',x==='all'||pen.index<pen.sets.targets.length?pen.index:0);break;
+  case 'letter':
+   showQuestion(i);
+   if(innerWidth<=710&&el.closest('.wordlist, #feedback'))$('.writingbox').scrollIntoView({block:'start'});
+   break;
   case 'practiceList':bank=lesson.title==='写字表'?'write':'recognize';route('write');break;
-  case 'word':L=i;lesson=book.items[i];wordIndex=0;drawWords();if(innerWidth<=710)window.scrollTo(0,0);break;
-  case 'char':wordIndex=i;section==='read'?drawGuide():drawWords();break;
-  case 'demo':writer.cancelQuiz();writer.animateCharacter();break;
-  case 'trace':trace();break;
+  case 'word':writing(i);if(innerWidth<=710)$('.workbench').scrollIntoView({block:'start'});break;
+  case 'demo':demo();break;
+  case 'trace':case 'memory':trace(act==='memory');break;
   case 'finish':finish();break;
   case 'ack':acknowledge();break;
   case 'hearWord':case 'hearGuide':case 'hearQuiz':
